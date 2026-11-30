@@ -12,7 +12,11 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.1
   cupertino_icons: ^2.0.0
-
+  flutter_bloc: ^9.1.2
+  equatable: ^3.0.0
+  get_it: ^9.3.0
+  hive_ce: ^2.24.0
+  hive_ce_flutter: ^2.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
