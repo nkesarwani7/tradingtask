@@ -87,11 +87,9 @@ class MarketRepositoryImpl implements MarketRepository {
     }
   }
 
-  /// `timer.tick` counts how many slot durations have passed since the timer
-  /// started. It normally grows by 1 per call. If the app was busy and this
-  /// call is late, it grows by more, and we run the missed slots now.
-  /// At most one second of slots is run, so a long delay never causes a
-  /// burst of outdated updates.
+  /// `timer.tick` grows by more than 1 when a call is late; the missed slots
+  /// are run now, but at most one second of them, so a long delay never
+  /// causes a burst of outdated updates.
   void _onTimer(Timer timer) {
     final missedSlots = timer.tick - _lastTimerTick;
     _lastTimerTick = timer.tick;

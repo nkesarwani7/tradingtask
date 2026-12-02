@@ -45,7 +45,7 @@ class LivePriceView extends StatelessWidget {
             Text(
               _changeText(quote),
               style: (large ? textTheme.titleMedium : textTheme.bodySmall)
-                  ?.copyWith(color: changeColor(quote.changePaise)),
+                  ?.copyWith(color: _changeColor(quote.changePaise)),
             ),
           ],
         );
@@ -59,8 +59,7 @@ class LivePriceView extends StatelessWidget {
     return '$change ($percent)';
   }
 
-  /// Green when the price is up, red when down, grey when unchanged.
-  static Color changeColor(int changePaise) {
+  static Color _changeColor(int changePaise) {
     if (changePaise > 0) return AppColors.positive;
     if (changePaise < 0) return AppColors.negative;
     return AppColors.textSecondary;

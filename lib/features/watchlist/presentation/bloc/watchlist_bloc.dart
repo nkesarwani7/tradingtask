@@ -9,16 +9,9 @@ import '../../domain/usecases/rename_watchlist_usecase.dart';
 import 'watchlist_event.dart';
 import 'watchlist_state.dart';
 
-/// Keeps track of the watchlists and which one is selected.
-///
-/// The list itself only ever comes from the repository's stream, so the state
-/// always mirrors what the repository holds. Actions never change the list
-/// directly; their result arrives through that same stream.
-///
-/// Create, rename and add-stock have domain rules, so they go through use
-/// cases. Subscribe, delete, remove-stock and reorder are plain repository
-/// calls. If an action fails, the list is untouched and only errorMessage is
-/// set.
+/// Keeps track of the watchlists and which one is selected. The list only
+/// comes from the repository stream; create, rename and add-stock go through
+/// use cases. A failed action sets only errorMessage.
 class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   final WatchlistRepository _watchlistRepository;
   final CreateWatchlistUseCase _createWatchlistUseCase;

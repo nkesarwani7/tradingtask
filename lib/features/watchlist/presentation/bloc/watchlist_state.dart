@@ -17,14 +17,8 @@ final class WatchlistState extends Equatable {
   final WatchlistStatus status;
   final List<Watchlist> watchlists;
 
-  /// Id of the watchlist on screen.
-  ///
-  /// Null in three cases:
-  /// * before the first list arrives (status initial or loading),
-  /// * when the list is empty (the user deleted every watchlist),
-  /// * after a failure to load the watchlists.
-  /// Once watchlists are loaded and the list is not empty, it always holds
-  /// the id of one of them.
+  /// Id of the watchlist on screen. Null until loaded, when there are no
+  /// watchlists, or after a load failure.
   final String? selectedWatchlistId;
 
   /// Message for the last failed action, shown once by the page.
@@ -41,16 +35,13 @@ final class WatchlistState extends Equatable {
     WatchlistStatus? status,
     List<Watchlist>? watchlists,
     String? selectedWatchlistId,
-    bool clearSelectedWatchlistId = false,
     String? errorMessage,
     bool clearErrorMessage = false,
   }) {
     return WatchlistState(
       status: status ?? this.status,
       watchlists: watchlists ?? this.watchlists,
-      selectedWatchlistId: clearSelectedWatchlistId
-          ? null
-          : selectedWatchlistId ?? this.selectedWatchlistId,
+      selectedWatchlistId: selectedWatchlistId ?? this.selectedWatchlistId,
       errorMessage: clearErrorMessage
           ? null
           : errorMessage ?? this.errorMessage,

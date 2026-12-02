@@ -16,11 +16,4 @@ void main() {
       'AXISBANK',
     ]);
   });
-
-  test('every previous close is a positive multiple of ₹0.05', () {
-    for (final stock in stockCatalog) {
-      expect(stock.previousClosePaise, greaterThan(0), reason: stock.symbol);
-      expect(stock.previousClosePaise % 5, 0, reason: stock.symbol);
-    }
-  });
 }

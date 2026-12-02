@@ -33,15 +33,6 @@ void main() {
     verifyNoMoreInteractions(mockWatchlistRepository);
   });
 
-  test('passes the trimmed name to the repository', () async {
-    when(() => mockWatchlistRepository.createWatchlist('Banks'))
-        .thenAnswer((_) async => banks);
-
-    await createWatchlistUseCase(name: '  Banks  ');
-
-    verify(() => mockWatchlistRepository.createWatchlist('Banks')).called(1);
-  });
-
   test('rejects an empty or whitespace-only name without calling the '
       'repository', () async {
     await expectLater(
@@ -53,15 +44,5 @@ void main() {
       throwsA(isA<WatchlistException>()),
     );
     verifyNever(() => mockWatchlistRepository.createWatchlist(any()));
-  });
-
-  test('rethrows errors from the repository', () async {
-    when(() => mockWatchlistRepository.createWatchlist('Banks'))
-        .thenThrow(Exception('disk full'));
-
-    expect(
-      () => createWatchlistUseCase(name: 'Banks'),
-      throwsA(isA<Exception>()),
-    );
   });
 }

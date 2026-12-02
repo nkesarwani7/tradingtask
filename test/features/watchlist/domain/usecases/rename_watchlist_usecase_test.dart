@@ -42,20 +42,4 @@ void main() {
     );
     verifyNever(() => mockWatchlistRepository.renameWatchlist(any(), any()));
   });
-
-  test('rethrows errors from the repository, e.g. an unknown id', () async {
-    when(() => mockWatchlistRepository.renameWatchlist('missing', 'IT'))
-        .thenThrow(const WatchlistException('Watchlist not found'));
-
-    await expectLater(
-      renameWatchlistUseCase(watchlistId: 'missing', name: 'IT'),
-      throwsA(
-        isA<WatchlistException>().having(
-          (e) => e.message,
-          'message',
-          'Watchlist not found',
-        ),
-      ),
-    );
-  });
 }

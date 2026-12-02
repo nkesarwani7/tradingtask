@@ -5,10 +5,8 @@ import '../exceptions/watchlist_exception.dart';
 import '../repositories/watchlist_repository.dart';
 
 /// Adds a stock to a watchlist, but only a stock that exists in the market.
-///
-/// This rule needs two repositories (watchlist and market), which is why it
-/// lives in a use case instead of the Watchlist entity or a repository.
-/// Duplicate prevention and ordering stay in the Watchlist entity.
+/// The rule needs both repositories, so it lives in a use case; duplicates
+/// and ordering stay in the Watchlist entity.
 class AddStockToWatchlistUseCase {
   final WatchlistRepository _watchlistRepository;
   final MarketRepository _marketRepository;

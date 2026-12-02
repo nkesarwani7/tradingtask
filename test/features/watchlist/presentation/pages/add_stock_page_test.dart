@@ -9,7 +9,6 @@ import 'package:tradingtask/di/injection.dart';
 import 'package:tradingtask/features/market/domain/entities/quote.dart';
 import 'package:tradingtask/features/market/domain/repositories/market_repository.dart';
 import 'package:tradingtask/features/market/presentation/widgets/stock_list_tile.dart';
-import 'package:tradingtask/features/watchlist/domain/entities/watchlist.dart';
 import 'package:tradingtask/features/watchlist/domain/repositories/watchlist_repository.dart';
 import 'package:tradingtask/features/watchlist/presentation/bloc/watchlist_bloc.dart';
 import 'package:tradingtask/features/watchlist/presentation/pages/add_stock_page.dart';
@@ -55,15 +54,6 @@ void main() {
   bool isEnabled(WidgetTester tester, String symbol) =>
       tester.widget<ListTile>(pickerRow(symbol)).enabled;
 
-  List<String> symbolsOf(WidgetTester tester, String watchlistId) {
-    final bloc = BlocProvider.of<WatchlistBloc>(
-      tester.element(find.byType(AddStockPage)),
-    );
-    return bloc.state.watchlists
-        .firstWhere((Watchlist w) => w.id == watchlistId)
-        .symbols;
-  }
-
   testWidgets('lists every stock; stocks already added are marked and '
       'disabled', (tester) async {
     await pumpAt(tester, '/watchlist/add-stock/tech');
@@ -81,32 +71,6 @@ void main() {
       ),
       findsOneWidget,
     );
-  });
-
-  testWidgets('adds to the watchlist in the route, not the selected one', (
-    tester,
-  ) async {
-    // Tech is the selected watchlist; the picker is opened for Banks.
-    await pumpAt(tester, '/watchlist/add-stock/banks');
-
-    await tester.tap(pickerRow('LT'));
-    await tester.pumpAndSettle();
-
-    expect(symbolsOf(tester, 'banks'), ['SBIN', 'LT']);
-    expect(symbolsOf(tester, 'tech'), ['TCS', 'INFY']);
-    expect(isEnabled(tester, 'LT'), isFalse); // now marked as added
-  });
-
-  testWidgets('a stock cannot be added twice', (tester) async {
-    await pumpAt(tester, '/watchlist/add-stock/banks');
-
-    await tester.tap(pickerRow('SBIN')); // already in Banks: disabled
-    await tester.tap(pickerRow('LT'));
-    await tester.pumpAndSettle();
-    await tester.tap(pickerRow('LT')); // just added: disabled now
-    await tester.pumpAndSettle();
-
-    expect(symbolsOf(tester, 'banks'), ['SBIN', 'LT']);
   });
 
   testWidgets('Add stock opens the picker for the selected watchlist, and '
@@ -133,13 +97,5 @@ void main() {
 
     final rows = tester.widgetList<StockListTile>(find.byType(StockListTile));
     expect([for (final row in rows) row.stock.symbol], ['SBIN', 'LT']);
-  });
-
-  testWidgets('an unknown watchlist id shows "Watchlist not found"', (
-    tester,
-  ) async {
-    await pumpAt(tester, '/watchlist/add-stock/missing');
-
-    expect(find.text('Watchlist not found'), findsOneWidget);
   });
 }

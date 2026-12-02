@@ -5,7 +5,10 @@ import '../../di/injection.dart';
 import '../../features/holdings/presentation/pages/holdings_page.dart';
 import '../../features/market/presentation/pages/market_page.dart';
 import '../../features/market/presentation/pages/stock_detail_page.dart';
+import '../../features/orders/presentation/pages/order_receipt_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
+import '../../features/portfolio/domain/entities/order.dart';
+import '../../features/trade/presentation/pages/trade_ticket_page.dart';
 import '../../features/watchlist/presentation/bloc/watchlist_bloc.dart';
 import '../../features/watchlist/presentation/bloc/watchlist_event.dart';
 import '../../features/watchlist/presentation/pages/add_stock_page.dart';
@@ -90,6 +93,26 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.stockDetail,
       builder: (context, state) =>
           StockDetailPage(symbol: state.pathParameters['symbol']!),
+    ),
+    // Full screen, opened from Stock Detail with pushNamed. The side comes
+    // from the query parameter; anything other than "sell" opens Buy.
+    GoRoute(
+      path: RoutePaths.tradeTicket,
+      name: RouteNames.tradeTicket,
+      builder: (context, state) => TradeTicketPage(
+        symbol: state.pathParameters['symbol']!,
+        initialSide: state.uri.queryParameters['side'] == OrderSide.sell.name
+            ? OrderSide.sell
+            : OrderSide.buy,
+      ),
+    ),
+    // Also full screen. The trade ticket replaces itself with this page, so
+    // Done (or Back) returns to the screen the ticket was opened from.
+    GoRoute(
+      path: RoutePaths.orderReceipt,
+      name: RouteNames.orderReceipt,
+      builder: (context, state) =>
+          OrderReceiptPage(orderId: state.pathParameters['orderId']!),
     ),
   ],
 );

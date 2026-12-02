@@ -2,18 +2,11 @@ import 'package:equatable/equatable.dart';
 
 import '../exceptions/watchlist_exception.dart';
 
-/// A named, ordered list of stock symbols.
+/// An immutable, named, ordered list of stock symbols.
 ///
-/// Immutable: [symbols] is a read-only copy, and every operation returns a
-/// new Watchlist instead of changing this one.
-///
-/// The entity enforces its own rules. Every Watchlist, including one made by
-/// [rename], [addSymbol] or [removeSymbol], goes through the constructor, so
-/// an invalid Watchlist cannot exist:
-/// * the name is trimmed and never empty,
-/// * every symbol is trimmed, upper-case and never empty,
-/// * no symbol appears twice.
-/// A broken rule throws a [WatchlistException].
+/// Every instance goes through the constructor, so the name and symbol rules
+/// (see [normalizeName], [normalizeSymbol], no duplicates) always hold. A
+/// broken rule throws a [WatchlistException].
 class Watchlist extends Equatable {
   Watchlist({
     required this.id,
@@ -25,8 +18,7 @@ class Watchlist extends Equatable {
   final String id;
   final String name;
 
-  /// Stock symbols in display order. Read-only: calling add/remove on it
-  /// throws an UnsupportedError.
+  /// Stock symbols in display order (read-only).
   final List<String> symbols;
 
   /// The watchlist naming rule: trims [name] and rejects an empty result.
@@ -65,14 +57,12 @@ class Watchlist extends Equatable {
     return symbols.contains(symbol.trim().toUpperCase());
   }
 
-  /// Returns a copy with a new name. Goes through the constructor, so an
-  /// empty name throws and this watchlist stays unchanged.
+  /// Returns a copy with a new name; an empty name throws.
   Watchlist rename(String newName) {
     return Watchlist(id: id, name: newName, symbols: symbols);
   }
 
-  /// Adds [symbol] (normalized) at the end. A symbol that is already present
-  /// is not added again, so a watchlist never contains duplicates.
+  /// Adds [symbol] (normalized) at the end, unless it is already present.
   Watchlist addSymbol(String symbol) {
     final normalized = normalizeSymbol(symbol);
     if (symbols.contains(normalized)) {

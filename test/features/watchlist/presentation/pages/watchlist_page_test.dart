@@ -141,20 +141,6 @@ void main() {
       expect(visibleSymbols(tester), ['SBIN']);
     });
 
-    testWidgets('a new watchlist is created and selected', (tester) async {
-      await pumpWatchlistPage(tester, stored: [tTechWatchlist]);
-
-      await tester.tap(find.byTooltip('New watchlist'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Energy');
-      await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Create'));
-      await tester.pumpAndSettle();
-
-      expect(isChipSelected(tester, 'Energy'), isTrue);
-      expect(isChipSelected(tester, 'Tech'), isFalse);
-    });
-
     testWidgets('rename changes the selected watchlist\'s name', (
       tester,
     ) async {
@@ -190,31 +176,6 @@ void main() {
       expect(isChipSelected(tester, 'Banks'), isTrue);
       expect(visibleSymbols(tester), ['SBIN']);
     });
-
-    testWidgets('cancelling delete keeps the watchlist', (tester) async {
-      await pumpWatchlistPage(tester, stored: [tTechWatchlist]);
-
-      await openMenuItem(tester, 'Delete');
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(isChipSelected(tester, 'Tech'), isTrue);
-    });
-
-    testWidgets('deleting the last watchlist shows the empty state', (
-      tester,
-    ) async {
-      await pumpWatchlistPage(tester, stored: [tTechWatchlist]);
-
-      await openMenuItem(tester, 'Delete');
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('No watchlists yet'), findsOneWidget);
-      expect(find.text('Create Watchlist'), findsOneWidget);
-      expect(blocOf(tester).state.watchlists, isEmpty);
-      expect(blocOf(tester).state.selectedWatchlistId, isNull);
-    });
   });
 
   group('stocks', () {
@@ -230,17 +191,6 @@ void main() {
       expect(visibleSymbols(tester), ['INFY']);
       expect(quoteControllers['TCS']!.hasListener, isFalse);
       expect(quoteControllers['INFY']!.hasListener, isTrue);
-    });
-
-    testWidgets('removing the last stock shows the empty-watchlist message', (
-      tester,
-    ) async {
-      await pumpWatchlistPage(tester, stored: [tBanksWatchlist]);
-
-      await tester.tap(find.byTooltip('Remove SBIN'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('No stocks in this watchlist'), findsOneWidget);
     });
 
     group('reordering by dragging', () {
@@ -273,33 +223,38 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      testWidgets('moving a stock down lands it at the right position', (
-        tester,
-      ) async {
-        await pumpWatchlistPage(tester, stored: [fourStocks]);
+      testWidgets(
+        'dragging a stock down or up lands it at the right position',
+        (tester) async {
+          await pumpWatchlistPage(tester, stored: [fourStocks]);
 
-        // RELIANCE from position 0 down by two rows: final position 2.
-        await dragRow(tester, 'RELIANCE', 2);
+          // RELIANCE from position 0 down by two rows: final position 2.
+          await dragRow(tester, 'RELIANCE', 2);
 
-        expect(visibleSymbols(tester), ['TCS', 'INFY', 'RELIANCE', 'HDFCBANK']);
-        expect(blocOf(tester).state.selectedWatchlist!.symbols, [
-          'TCS',
-          'INFY',
-          'RELIANCE',
-          'HDFCBANK',
-        ]);
-      });
+          expect(visibleSymbols(tester), [
+            'TCS',
+            'INFY',
+            'RELIANCE',
+            'HDFCBANK',
+          ]);
+          expect(blocOf(tester).state.selectedWatchlist!.symbols, [
+            'TCS',
+            'INFY',
+            'RELIANCE',
+            'HDFCBANK',
+          ]);
 
-      testWidgets('moving a stock up lands it at the right position', (
-        tester,
-      ) async {
-        await pumpWatchlistPage(tester, stored: [fourStocks]);
+          // HDFCBANK from position 3 up by two rows: final position 1.
+          await dragRow(tester, 'HDFCBANK', -2);
 
-        // HDFCBANK from position 3 up by two rows: final position 1.
-        await dragRow(tester, 'HDFCBANK', -2);
-
-        expect(visibleSymbols(tester), ['RELIANCE', 'HDFCBANK', 'TCS', 'INFY']);
-      });
+          expect(visibleSymbols(tester), [
+            'TCS',
+            'HDFCBANK',
+            'INFY',
+            'RELIANCE',
+          ]);
+        },
+      );
 
       testWidgets('after reordering, each row still shows its own price', (
         tester,

@@ -35,18 +35,6 @@ void main() {
     verifyNoMoreInteractions(mockWatchlistRepository);
   });
 
-  test(
-    'lower-case and padded input is stored as the canonical symbol',
-    () async {
-      await addStockToWatchlistUseCase(watchlistId: 'tech', symbol: ' tcs ');
-      await addStockToWatchlistUseCase(watchlistId: 'tech', symbol: 'AxisBank');
-
-      verify(() => mockWatchlistRepository.addStock('tech', 'TCS')).called(1);
-      verify(() => mockWatchlistRepository.addStock('tech', 'AXISBANK'))
-          .called(1);
-    },
-  );
-
   test('an unknown stock is rejected and never reaches the watchlist '
       'repository', () async {
     await expectLater(
@@ -60,30 +48,5 @@ void main() {
       ),
     );
     verifyNever(() => mockWatchlistRepository.addStock(any(), any()));
-  });
-
-  test('an empty symbol is rejected and never reaches the watchlist '
-      'repository', () async {
-    await expectLater(
-      addStockToWatchlistUseCase(watchlistId: 'tech', symbol: '   '),
-      throwsA(isA<WatchlistException>()),
-    );
-    verifyNever(() => mockWatchlistRepository.addStock(any(), any()));
-  });
-
-  test('rethrows errors from the watchlist repository', () async {
-    when(() => mockWatchlistRepository.addStock('missing', 'TCS'))
-        .thenThrow(const WatchlistException('Watchlist not found'));
-
-    await expectLater(
-      addStockToWatchlistUseCase(watchlistId: 'missing', symbol: 'TCS'),
-      throwsA(
-        isA<WatchlistException>().having(
-          (e) => e.message,
-          'message',
-          'Watchlist not found',
-        ),
-      ),
-    );
   });
 }

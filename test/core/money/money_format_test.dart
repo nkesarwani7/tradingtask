@@ -3,7 +3,7 @@ import 'package:tradingtask/core/money/money_format.dart';
 
 void main() {
   group('formatRupees', () {
-    test('uses Indian digit grouping', () {
+    test('uses Indian digit grouping and signs', () {
       expect(formatRupees(0), '₹0.00');
       expect(formatRupees(5), '₹0.05');
       expect(formatRupees(99905), '₹999.05');
@@ -12,9 +12,6 @@ void main() {
       expect(formatRupees(100000000), '₹10,00,000.00');
       expect(formatRupees(123456789), '₹12,34,567.89');
       expect(formatRupees(12345678900), '₹12,34,56,789.00');
-    });
-
-    test('shows a minus sign, and a plus sign when asked', () {
       expect(formatRupees(-123456789), '-₹12,34,567.89');
       expect(formatRupees(500, showPlus: true), '+₹5.00');
       expect(formatRupees(0, showPlus: true), '₹0.00');

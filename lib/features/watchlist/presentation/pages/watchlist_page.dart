@@ -14,13 +14,9 @@ import '../bloc/watchlist_event.dart';
 import '../bloc/watchlist_state.dart';
 import '../widgets/watchlist_name_dialog.dart';
 
-/// Shows the selected watchlist with live prices, and lets the user switch,
-/// create, rename and delete watchlists and add, remove and reorder stocks.
-///
-/// The WatchlistBloc is provided by the watchlist route (see app_router.dart),
-/// so this page and the stock picker share the same instance.
-/// Prices never go through the bloc: each row's LivePriceView listens to the
-/// MarketRepository directly, so a price change rebuilds only that price.
+/// The selected watchlist with live prices. The WatchlistBloc comes from the
+/// watchlist route, so this page and the stock picker share it. Prices never
+/// go through the bloc: each row listens to the MarketRepository directly.
 class WatchlistPage extends StatelessWidget {
   const WatchlistPage({super.key});
 
@@ -116,7 +112,6 @@ class WatchlistPage extends StatelessWidget {
   }
 }
 
-/// One chip per watchlist; tapping a chip selects that watchlist.
 class _WatchlistChips extends StatelessWidget {
   const _WatchlistChips({required this.watchlists, required this.selectedId});
 
@@ -148,7 +143,6 @@ class _WatchlistChips extends StatelessWidget {
   }
 }
 
-/// Rename and delete for the selected watchlist.
 class _WatchlistMenu extends StatelessWidget {
   const _WatchlistMenu({required this.watchlist});
 

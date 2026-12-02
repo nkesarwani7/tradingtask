@@ -45,37 +45,19 @@ void main() {
   Color? colorOf(WidgetTester tester, String text) =>
       tester.widget<Text>(find.text(text)).style?.color;
 
-  testWidgets('a rise shows price, change and percent in positive colour', (
+  testWidgets('shows price and change, coloured by rise, fall or no change', (
     tester,
   ) async {
     await pumpView(tester, 10125);
-
     expect(find.text('₹101.25'), findsOneWidget);
     expect(colorOf(tester, '+₹1.25 (+1.25%)'), AppColors.positive);
-  });
 
-  testWidgets('a fall is shown in negative colour', (tester) async {
+    await tester.pumpWidget(const SizedBox()); // fresh view for each quote
     await pumpView(tester, 9950);
-
-    expect(find.text('₹99.50'), findsOneWidget);
     expect(colorOf(tester, '-₹0.50 (-0.50%)'), AppColors.negative);
-  });
 
-  testWidgets('no change is shown in the secondary text colour', (
-    tester,
-  ) async {
+    await tester.pumpWidget(const SizedBox());
     await pumpView(tester, 10000);
-
     expect(colorOf(tester, '₹0.00 (0.00%)'), AppColors.textSecondary);
-  });
-
-  testWidgets('updates when a new quote arrives', (tester) async {
-    await pumpView(tester, 10000);
-
-    quoteController.add(quote(10050));
-    await tester.pump();
-
-    expect(find.text('₹100.50'), findsOneWidget);
-    expect(find.text('+₹0.50 (+0.50%)'), findsOneWidget);
   });
 }

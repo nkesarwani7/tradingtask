@@ -57,7 +57,6 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
 
   @override
   Future<Watchlist> createWatchlist(String name) async {
-    // The Watchlist constructor applies the naming rule (and throws).
     final watchlist = Watchlist(id: _newId(), name: name, symbols: const []);
     await _save([..._watchlists, watchlist]);
     return watchlist;
@@ -113,23 +112,15 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     return _save(next);
   }
 
-  /// Replaces the snapshot, emits it and writes it to Hive. Runs
-  /// synchronously up to the returned Future, which is what keeps the
-  /// Hive writes in the same order as the changes.
   Future<void> _save(List<Watchlist> watchlists) {
     _watchlists = List.unmodifiable(watchlists);
     _changes.add(_watchlists);
     return _box.put(StorageKeys.watchlistsKey, _toStorage(_watchlists));
   }
 
-  /// No record yet means first launch: start with the default watchlist.
-  /// It is kept in memory only and saved with the first change. A stored
-  /// empty list means the user deleted every watchlist, so no default.
-  ///
-  /// Loading is forgiving: each stored watchlist is repaired if possible and
-  /// skipped if not, so one damaged record never stops the others from
-  /// loading. Nothing is written here; the repaired snapshot is saved with
-  /// the next normal change.
+  /// No record: first launch, so the default watchlist (in memory only). A
+  /// stored empty list means the user deleted every watchlist: no default.
+  /// Forgiving: each watchlist is repaired or skipped; nothing is written here.
   List<Watchlist> _load() {
     final stored = _box.get(StorageKeys.watchlistsKey);
     if (stored == null) {
@@ -180,12 +171,9 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     ];
   }
 
-  /// Turns one stored map back into a Watchlist, repairing what can be
-  /// repaired so the strict Watchlist constructor accepts it:
-  /// * an empty or blank name becomes [fallbackName],
-  /// * symbols are normalized; empty, non-text and duplicate ones are dropped.
-  /// Returns null (skip this record) if a required field is missing or has
-  /// the wrong type: id (non-empty text), name (text) or symbols (a list).
+  /// Repairs one stored map so the strict Watchlist constructor accepts it
+  /// (a blank name becomes [fallbackName], bad symbols are dropped), or
+  /// returns null to skip it when id, name or symbols is missing or invalid.
   Watchlist? _fromStorage(Object? item) {
     if (item is! Map) return null;
     final id = item['id'];
