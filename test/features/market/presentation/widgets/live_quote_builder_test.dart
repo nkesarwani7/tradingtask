@@ -41,7 +41,7 @@ void main() {
     expect(buildCounts, {'AAA': 1, 'BBB': 1, 'CCC': 1});
 
     marketRepository.start();
-    await runSlots(tester, marketRepository, 1); // AAA's slot
+    await runSlots(tester, 1); // AAA's slot
     marketRepository.pause();
 
     expect(find.text('AAA ₹100.10'), findsOneWidget);

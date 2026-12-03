@@ -8,7 +8,7 @@ import 'package:tradingtask/features/market/domain/entities/quote.dart';
 import '../../../../helpers/test_data.dart';
 
 // Tests that need the timer use `testWidgets`, which runs on fake time, so
-// the number of slots is exact. Each one pauses the feed at the end because
+// the number of updates is exact. Each one pauses the feed at the end because
 // testWidgets fails if a timer is still running.
 
 void main() {
@@ -32,11 +32,12 @@ void main() {
     });
   });
 
-  group('round-robin schedule', () {
-    testWidgets('10 stocks: 50 slots per second, 5 per stock', (tester) async {
+  group('update order', () {
+    testWidgets('10 stocks: 50 updates per second, 5 per stock', (
+      tester,
+    ) async {
       final feed = MarketRepositoryImpl(random: FixedRandom(alwaysUp))..start();
       final events = recordAllQuotes(feed);
-      expect(feed.slotsPerSecond, 50);
 
       await tester.pump(const Duration(seconds: 1));
 
@@ -61,7 +62,7 @@ void main() {
       feed.watchQuote('AAA').listen(aaaEvents.add);
       feed.watchQuote('BBB').listen(bbbEvents.add);
 
-      await runSlots(tester, feed, 1); // the first slot belongs to AAA
+      await runSlots(tester, 1); // the first update is AAA
 
       expect(aaaEvents.single.pricePaise, 10010); // +2 steps of 5 paise
       expect(bbbEvents, isEmpty);
@@ -75,10 +76,10 @@ void main() {
       final feed = MarketRepositoryImpl(random: Random(1))..start();
       final events = recordAllQuotes(feed);
 
-      await tester.pump(const Duration(seconds: 100)); // 5,000 slots
+      await tester.pump(const Duration(seconds: 100)); // 5,000 updates
       feed.pause();
 
-      expect(events.length, greaterThan(3000)); // about 4 in 5 slots change
+      expect(events.length, greaterThan(3000)); // about 4 in 5 updates change
       final lastPrice = {
         for (final stock in stockCatalog)
           stock.symbol: stock.previousClosePaise,
@@ -94,9 +95,7 @@ void main() {
   });
 
   group('start, pause and dispose', () {
-    testWidgets('pause stops updates; start continues without a burst', (
-      tester,
-    ) async {
+    testWidgets('pause stops updates; start continues them', (tester) async {
       final feed = MarketRepositoryImpl(
         stocks: threeStocks,
         random: FixedRandom(alwaysUp),
@@ -104,16 +103,16 @@ void main() {
       final events = recordAllQuotes(feed);
 
       await tester.pump(const Duration(seconds: 1));
-      expect(events, hasLength(15));
+      expect(events, hasLength(50));
 
       feed.pause();
       expect(feed.isRunning, isFalse);
       await tester.pump(const Duration(seconds: 5));
-      expect(events, hasLength(15)); // nothing while paused
+      expect(events, hasLength(50)); // nothing while paused
 
       feed.start();
-      await runSlots(tester, feed, 1);
-      expect(events, hasLength(16)); // one slot, not 5 seconds of catch-up
+      await runSlots(tester, 1);
+      expect(events, hasLength(51));
       feed.pause();
     });
 

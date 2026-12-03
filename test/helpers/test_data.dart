@@ -239,7 +239,7 @@ const threeStocks = [
   Stock(symbol: 'CCC', name: 'Stock C', previousClosePaise: 30000),
 ];
 
-/// The feed calls `nextInt(5)` once per slot and subtracts 2, so 4 moves
+/// The feed calls `nextInt(5)` once per update and subtracts 2, so 4 moves
 /// the price up by 2 steps (+₹0.10).
 const alwaysUp = 4;
 
@@ -259,14 +259,9 @@ class FixedRandom implements Random {
   bool nextBool() => throw UnimplementedError();
 }
 
-/// Advances fake time by exactly [slots] timer periods.
-Future<void> runSlots(
-  WidgetTester tester,
-  MarketRepositoryImpl feed,
-  int slots,
-) {
-  final slotMicroseconds = 1000000 ~/ feed.slotsPerSecond;
-  return tester.pump(Duration(microseconds: slotMicroseconds * slots));
+/// Advances fake time by exactly [slots] feed updates (one stock each).
+Future<void> runSlots(WidgetTester tester, int slots) {
+  return tester.pump(MarketRepositoryImpl.updateInterval * slots);
 }
 
 /// Listens to every stock's stream and collects all events in order.

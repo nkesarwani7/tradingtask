@@ -8,17 +8,12 @@ import '../datasources/stock_catalog.dart';
 
 /// Mock live market feed. The app creates exactly one and shares it.
 ///
-/// Each second is divided into update "slots". By default every stock gets
-/// 5 slots per second, so 10 stocks give 50 slots per second. One periodic
-/// timer fires once per slot and moves one stock's price by a few ₹0.05
-/// steps. If the price ends up unchanged, no event is sent.
+/// One periodic timer updates one stock per tick, going through the stocks
+/// in order. Each update moves the price by a few ₹0.05 steps; if the price
+/// ends up unchanged, no event is sent.
 class MarketRepositoryImpl implements MarketRepository {
-  MarketRepositoryImpl({
-    this.stocks = stockCatalog,
-    Map<String, int> ticksPerSecond = const {},
-    Random? random,
-  }) : _random = random ?? Random(),
-       _schedule = _buildSchedule(stocks, ticksPerSecond) {
+  MarketRepositoryImpl({this.stocks = stockCatalog, Random? random})
+    : _random = random ?? Random() {
     for (final stock in stocks) {
       _quotes[stock.symbol] = Quote(
         symbol: stock.symbol,
@@ -29,24 +24,22 @@ class MarketRepositoryImpl implements MarketRepository {
     }
   }
 
-  static const defaultTicksPerSecond = 5;
+  /// Time between two updates. With 10 stocks, each stock is updated
+  /// 5 times per second.
+  static const updateInterval = Duration(milliseconds: 20);
   static const tickSizePaise = 5;
 
   @override
   final List<Stock> stocks;
   final Random _random;
 
-  /// One second of slots. Each entry is the symbol updated in that slot.
-  final List<String> _schedule;
-  int _scheduleIndex = 0;
-
   final Map<String, Quote> _quotes = {};
   final Map<String, StreamController<Quote>> _controllers = {};
 
   Timer? _timer;
-  int _lastTimerTick = 0;
 
-  int get slotsPerSecond => _schedule.length;
+  /// Index in [stocks] of the stock the next tick updates.
+  int _nextStockIndex = 0;
 
   bool get isRunning => _timer != null;
 
@@ -66,11 +59,8 @@ class MarketRepositoryImpl implements MarketRepository {
 
   @override
   void start() {
-    if (isRunning || _schedule.isEmpty) return;
-    // Every new Timer counts its ticks from 0, so reset our counter too.
-    _lastTimerTick = 0;
-    final slotDuration = Duration(microseconds: 1000000 ~/ slotsPerSecond);
-    _timer = Timer.periodic(slotDuration, _onTimer);
+    if (isRunning) return;
+    _timer = Timer.periodic(updateInterval, (_) => _updateNextStock());
   }
 
   @override
@@ -87,21 +77,9 @@ class MarketRepositoryImpl implements MarketRepository {
     }
   }
 
-  /// `timer.tick` grows by more than 1 when a call is late; the missed slots
-  /// are run now, but at most one second of them, so a long delay never
-  /// causes a burst of outdated updates.
-  void _onTimer(Timer timer) {
-    final missedSlots = timer.tick - _lastTimerTick;
-    _lastTimerTick = timer.tick;
-    final slotsToRun = min(missedSlots, slotsPerSecond);
-    for (var i = 0; i < slotsToRun; i++) {
-      _updateNextStock();
-    }
-  }
-
   void _updateNextStock() {
-    final symbol = _schedule[_scheduleIndex];
-    _scheduleIndex = (_scheduleIndex + 1) % _schedule.length;
+    final symbol = stocks[_nextStockIndex].symbol;
+    _nextStockIndex = (_nextStockIndex + 1) % stocks.length;
 
     final oldQuote = _quotes[symbol]!;
     final newPricePaise = _nextPricePaise(oldQuote.pricePaise);
@@ -118,26 +96,5 @@ class MarketRepositoryImpl implements MarketRepository {
     final steps = _random.nextInt(5) - 2;
     final newPaise = currentPaise + steps * tickSizePaise;
     return max(newPaise, tickSizePaise);
-  }
-
-  /// Builds one second of slots using round-robin.
-  /// Round 0 adds every stock that updates at least once per second, round 1
-  /// every stock that updates at least twice, and so on. With 10 stocks at
-  /// 5 updates per second: 5 rounds × 10 stocks = 50 slots.
-  static List<String> _buildSchedule(
-    List<Stock> stocks,
-    Map<String, int> ticksPerSecond,
-  ) {
-    int rateOf(Stock stock) =>
-        ticksPerSecond[stock.symbol] ?? defaultTicksPerSecond;
-
-    final highestRate = stocks.map(rateOf).fold(0, max);
-    final schedule = <String>[];
-    for (var round = 0; round < highestRate; round++) {
-      for (final stock in stocks) {
-        if (rateOf(stock) > round) schedule.add(stock.symbol);
-      }
-    }
-    return schedule;
   }
 }

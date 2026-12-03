@@ -13,7 +13,7 @@ import 'package:tradingtask/features/market/presentation/widgets/stock_list_tile
 import '../../../../helpers/test_data.dart';
 
 // Widget test: MarketPage with the real market engine (prices always go up
-// by ₹0.10 per slot), inside a small GoRouter so tapping a row can navigate.
+// by ₹0.10 per update), inside a small GoRouter so tapping a row can navigate.
 void main() {
   late MarketRepositoryImpl marketRepository;
 
@@ -82,7 +82,7 @@ void main() {
     await pumpMarketPage(tester);
 
     marketRepository.start();
-    await runSlots(tester, marketRepository, 1); // the first slot is RELIANCE
+    await runSlots(tester, 1); // the first slot is RELIANCE
     marketRepository.pause();
 
     expect(find.text('₹2,950.50'), findsOneWidget);

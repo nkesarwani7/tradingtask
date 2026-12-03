@@ -39,7 +39,7 @@ void main() {
     expect(find.text('₹0.00 (0.00%)'), findsOneWidget);
 
     marketRepository.start();
-    await runSlots(tester, marketRepository, 1); // RELIANCE's slot
+    await runSlots(tester, 1); // RELIANCE's slot
     marketRepository.pause();
 
     expect(find.text('₹2,950.50'), findsOneWidget); // live price
