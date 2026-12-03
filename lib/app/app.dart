@@ -50,6 +50,10 @@ class _TradingAppState extends State<TradingApp> {
           error: AppColors.negative,
         ),
         scaffoldBackgroundColor: AppColors.background,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.surface,
+          scrolledUnderElevation: 0,
+        ),
         dividerTheme: const DividerThemeData(color: AppColors.divider),
       ),
       routerConfig: appRouter,
