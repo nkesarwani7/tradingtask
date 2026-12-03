@@ -1,12 +1,13 @@
 import '../../../market/domain/repositories/market_repository.dart';
 import '../entities/holding.dart';
 
-/// How the Holdings screen can be sorted. Both orders are highest first.
-enum HoldingsSort { currentValue, profitLoss }
+/// How the Holdings screen can be sorted. Profit/loss and current value are
+/// highest first; symbol is A–Z.
+enum HoldingsSort { profitLoss, currentValue, symbol }
 
-/// Sorts holdings by current value or profit/loss at the latest market
-/// prices. Holdings with an equal value are ordered by symbol, so the order
-/// is always the same.
+/// Sorts holdings by profit/loss or current value at the latest market
+/// prices, or by symbol. Holdings with an equal value are ordered by symbol,
+/// so the order is always the same.
 class SortHoldingsUseCase {
   final MarketRepository _marketRepository;
 
@@ -19,16 +20,18 @@ class SortHoldingsUseCase {
   }) {
     int valueOf(Holding holding) {
       final pricePaise = _marketRepository.quoteOf(holding.symbol).pricePaise;
-      return switch (sort) {
-        HoldingsSort.currentValue => holding.currentValuePaise(pricePaise),
-        HoldingsSort.profitLoss => holding.profitLossPaise(pricePaise),
-      };
+      return sort == HoldingsSort.currentValue
+          ? holding.currentValuePaise(pricePaise)
+          : holding.profitLossPaise(pricePaise);
     }
 
     final sorted = [...holdings];
     sorted.sort((a, b) {
-      final byValue = valueOf(b).compareTo(valueOf(a)); // highest first
-      return byValue != 0 ? byValue : a.symbol.compareTo(b.symbol);
+      if (sort != HoldingsSort.symbol) {
+        final byValue = valueOf(b).compareTo(valueOf(a)); // highest first
+        if (byValue != 0) return byValue;
+      }
+      return a.symbol.compareTo(b.symbol);
     });
     return sorted;
   }

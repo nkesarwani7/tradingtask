@@ -16,9 +16,10 @@ import '../widgets/holdings_summary.dart';
 
 /// The stocks the user owns, with a portfolio summary and live values.
 ///
-/// HoldingsBloc provides the holdings in the chosen sort order. Live prices
-/// never go through the bloc: each row and the summary listen to the shared
-/// MarketRepository themselves.
+/// HoldingsBloc provides the holdings in the chosen sort order and re-sorts
+/// them when prices move. Live prices never go through the bloc's state:
+/// each row and the summary listen to the shared MarketRepository
+/// themselves.
 class HoldingsPage extends StatelessWidget {
   const HoldingsPage({super.key});
 
@@ -81,14 +82,19 @@ class _SortMenu extends StatelessWidget {
           context.read<HoldingsBloc>().add(HoldingsSortChanged(sort)),
       itemBuilder: (context) => [
         CheckedPopupMenuItem(
+          value: HoldingsSort.profitLoss,
+          checked: selected == HoldingsSort.profitLoss,
+          child: const Text('Profit/loss'),
+        ),
+        CheckedPopupMenuItem(
           value: HoldingsSort.currentValue,
           checked: selected == HoldingsSort.currentValue,
           child: const Text('Current value'),
         ),
         CheckedPopupMenuItem(
-          value: HoldingsSort.profitLoss,
-          checked: selected == HoldingsSort.profitLoss,
-          child: const Text('Profit/loss'),
+          value: HoldingsSort.symbol,
+          checked: selected == HoldingsSort.symbol,
+          child: const Text('Symbol'),
         ),
       ],
     );

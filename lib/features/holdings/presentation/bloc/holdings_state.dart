@@ -11,7 +11,7 @@ final class HoldingsState extends Equatable {
   const HoldingsState({
     this.status = HoldingsStatus.initial,
     this.holdings = const [],
-    this.sort = HoldingsSort.currentValue,
+    this.sort = HoldingsSort.profitLoss,
     this.errorMessage,
   });
 

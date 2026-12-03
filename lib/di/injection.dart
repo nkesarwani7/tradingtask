@@ -15,6 +15,7 @@ import '../features/portfolio/domain/usecases/place_order_usecase.dart';
 import '../features/portfolio/domain/usecases/sort_holdings_usecase.dart';
 import '../features/portfolio/domain/usecases/watch_holdings_usecase.dart';
 import '../features/portfolio/domain/usecases/watch_orders_usecase.dart';
+import '../features/portfolio/domain/usecases/watch_price_changes_usecase.dart';
 import '../features/trade/presentation/bloc/trade_ticket_bloc.dart';
 import '../features/watchlist/data/repositories/watchlist_repository_impl.dart';
 import '../features/watchlist/domain/repositories/watchlist_repository.dart';
@@ -46,11 +47,12 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton<GetOrderByIdUseCase>(() => GetOrderByIdUseCase(sl<PortfolioRepository>()));
   sl.registerLazySingleton<WatchHoldingsUseCase>(() => WatchHoldingsUseCase(sl<PortfolioRepository>()));
   sl.registerLazySingleton<SortHoldingsUseCase>(() => SortHoldingsUseCase(sl<MarketRepository>()));
+  sl.registerLazySingleton<WatchPriceChangesUseCase>(() => WatchPriceChangesUseCase(sl<MarketRepository>()));
 
   // BLoCs are factories: the BlocProvider that creates one also closes it.
   sl.registerFactory<WatchlistBloc>(() => WatchlistBloc(sl<WatchlistRepository>(), sl<CreateWatchlistUseCase>(), sl<RenameWatchlistUseCase>(), sl<AddStockToWatchlistUseCase>()));
   sl.registerFactory<TradeTicketBloc>(() => TradeTicketBloc(sl<GetPortfolioUseCase>(), sl<PlaceOrderUseCase>()));
   sl.registerFactory<OrderReceiptBloc>(() => OrderReceiptBloc(sl<GetOrderByIdUseCase>()));
   sl.registerFactory<OrdersBloc>(() => OrdersBloc(sl<WatchOrdersUseCase>()));
-  sl.registerFactory<HoldingsBloc>(() => HoldingsBloc(sl<WatchHoldingsUseCase>(), sl<SortHoldingsUseCase>()));
+  sl.registerFactory<HoldingsBloc>(() => HoldingsBloc(sl<WatchHoldingsUseCase>(), sl<SortHoldingsUseCase>(), sl<WatchPriceChangesUseCase>()));
 }

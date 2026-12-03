@@ -24,3 +24,9 @@ final class HoldingsSortChanged extends HoldingsEvent {
   @override
   List<Object> get props => [sort];
 }
+
+/// The price of a held stock changed. Added by HoldingsBloc itself while the
+/// sort depends on prices, so the holdings are re-sorted.
+final class HoldingsPricesChanged extends HoldingsEvent {
+  const HoldingsPricesChanged();
+}

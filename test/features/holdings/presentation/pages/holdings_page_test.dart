@@ -155,13 +155,13 @@ void main() {
     expect(inSummary('+₹1,711.50 (+7.77%)'), findsOneWidget);
   });
 
-  testWidgets('sorts by current value, or by profit/loss from the menu', (
-    tester,
-  ) async {
+  testWidgets('sorts by profit/loss by default, or by another sort from the '
+      'menu', (tester) async {
     await pumpHoldingsPage(tester, storedRecord: twoHoldings);
 
-    // Default: current value, highest first.
-    expect(isAbove(tester, 'INFY', 'TCS'), isTrue);
+    // Default: profit/loss, highest first. TCS (+₹711.50) is above INFY
+    // (+₹541.00).
+    expect(isAbove(tester, 'TCS', 'INFY'), isTrue);
 
     await tester.tap(find.byTooltip('Sort'));
     await tester.pumpAndSettle();
@@ -170,19 +170,39 @@ void main() {
           find.widgetWithText(CheckedPopupMenuItem<HoldingsSort>, label),
         )
         .checked;
-    expect(isChecked('Current value'), isTrue);
-    expect(isChecked('Profit/loss'), isFalse);
+    expect(isChecked('Profit/loss'), isTrue);
+    expect(isChecked('Current value'), isFalse);
+    expect(isChecked('Symbol'), isFalse);
 
     await tester.tap(
-      find.widgetWithText(CheckedPopupMenuItem<HoldingsSort>, 'Profit/loss'),
+      find.widgetWithText(CheckedPopupMenuItem<HoldingsSort>, 'Current value'),
     );
     await tester.pumpAndSettle();
 
-    // TCS (+₹711.50) now comes before INFY (+₹541.00).
-    expect(isAbove(tester, 'TCS', 'INFY'), isTrue);
+    // INFY (₹15,541.00) now comes before TCS (₹7,711.50).
+    expect(isAbove(tester, 'INFY', 'TCS'), isTrue);
     await tester.tap(find.byTooltip('Sort'));
     await tester.pumpAndSettle();
-    expect(isChecked('Profit/loss'), isTrue);
+    expect(isChecked('Current value'), isTrue);
+  });
+
+  testWidgets('sorted by profit/loss, a price change reorders the rows', (
+    tester,
+  ) async {
+    await pumpHoldingsPage(tester, storedRecord: twoHoldings);
+    expect(isAbove(tester, 'TCS', 'INFY'), isTrue);
+
+    // INFY rises to ₹1,600.00: +₹1,000.00, now above TCS (+₹711.50).
+    const newQuote = Quote(
+      symbol: 'INFY',
+      pricePaise: 160000,
+      previousClosePaise: 155410,
+    );
+    when(() => mockMarketRepository.quoteOf('INFY')).thenReturn(newQuote);
+    quoteControllers['INFY']!.add(newQuote);
+    await tester.pumpAndSettle();
+
+    expect(isAbove(tester, 'INFY', 'TCS'), isTrue);
   });
 
   testWidgets('tapping a holding opens its Stock Detail page', (tester) async {

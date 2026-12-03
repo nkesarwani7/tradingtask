@@ -52,4 +52,14 @@ void main() {
 
     expect(sorted, [sbin, tcs, infy]);
   });
+
+  test('by symbol: A–Z, prices not needed', () {
+    final sorted = sortHoldingsUseCase(
+      holdings: [tcs, infy, sbin],
+      sort: HoldingsSort.symbol,
+    );
+
+    expect(sorted, [infy, sbin, tcs]);
+    verifyNever(() => mockMarketRepository.quoteOf(any()));
+  });
 }

@@ -24,6 +24,7 @@ import 'package:tradingtask/features/portfolio/domain/usecases/place_order_useca
 import 'package:tradingtask/features/portfolio/domain/usecases/sort_holdings_usecase.dart';
 import 'package:tradingtask/features/portfolio/domain/usecases/watch_holdings_usecase.dart';
 import 'package:tradingtask/features/portfolio/domain/usecases/watch_orders_usecase.dart';
+import 'package:tradingtask/features/portfolio/domain/usecases/watch_price_changes_usecase.dart';
 import 'package:tradingtask/features/trade/presentation/bloc/trade_ticket_bloc.dart';
 import 'package:tradingtask/features/watchlist/data/repositories/watchlist_repository_impl.dart';
 import 'package:tradingtask/features/watchlist/domain/entities/watchlist.dart';
@@ -60,6 +61,9 @@ class MockGetOrderByIdUseCase extends Mock implements GetOrderByIdUseCase {}
 class MockWatchHoldingsUseCase extends Mock implements WatchHoldingsUseCase {}
 
 class MockSortHoldingsUseCase extends Mock implements SortHoldingsUseCase {}
+
+class MockWatchPriceChangesUseCase extends Mock
+    implements WatchPriceChangesUseCase {}
 
 class MockBox extends Mock implements Box<dynamic> {}
 
@@ -112,6 +116,9 @@ void registerTradingDependencies() {
   sl.registerLazySingleton<SortHoldingsUseCase>(
     () => SortHoldingsUseCase(sl<MarketRepository>()),
   );
+  sl.registerLazySingleton<WatchPriceChangesUseCase>(
+    () => WatchPriceChangesUseCase(sl<MarketRepository>()),
+  );
   sl.registerFactory<TradeTicketBloc>(
     () => TradeTicketBloc(sl<GetPortfolioUseCase>(), sl<PlaceOrderUseCase>()),
   );
@@ -120,7 +127,11 @@ void registerTradingDependencies() {
   );
   sl.registerFactory<OrdersBloc>(() => OrdersBloc(sl<WatchOrdersUseCase>()));
   sl.registerFactory<HoldingsBloc>(
-    () => HoldingsBloc(sl<WatchHoldingsUseCase>(), sl<SortHoldingsUseCase>()),
+    () => HoldingsBloc(
+      sl<WatchHoldingsUseCase>(),
+      sl<SortHoldingsUseCase>(),
+      sl<WatchPriceChangesUseCase>(),
+    ),
   );
 }
 
