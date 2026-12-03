@@ -221,6 +221,7 @@ class _StockList extends StatelessWidget {
 
     return ReorderableListView.builder(
       buildDefaultDragHandles: false,
+      padding: const EdgeInsets.only(bottom: 88),
       itemCount: stocks.length,
       // onReorderItem already gives the final position: when an item moves
       // down, Flutter subtracts one for the item removed from above.
