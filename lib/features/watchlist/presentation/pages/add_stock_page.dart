@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../di/injection.dart';
 import '../../../market/domain/repositories/market_repository.dart';
-import '../../domain/entities/watchlist.dart';
 import '../bloc/watchlist_bloc.dart';
 import '../bloc/watchlist_event.dart';
 import '../bloc/watchlist_state.dart';
@@ -23,7 +22,9 @@ class AddStockPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<WatchlistBloc, WatchlistState>(
       builder: (context, state) {
-        final watchlist = _findWatchlist(state.watchlists);
+        final watchlist = state.watchlists
+            .where((watchlist) => watchlist.id == watchlistId)
+            .firstOrNull;
 
         if (state.status != WatchlistStatus.success) {
           return Scaffold(
@@ -75,12 +76,5 @@ class AddStockPage extends StatelessWidget {
         );
       },
     );
-  }
-
-  Watchlist? _findWatchlist(List<Watchlist> watchlists) {
-    for (final watchlist in watchlists) {
-      if (watchlist.id == watchlistId) return watchlist;
-    }
-    return null;
   }
 }

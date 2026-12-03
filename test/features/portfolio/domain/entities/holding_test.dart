@@ -18,6 +18,20 @@ void main() {
     expect(() => holding(1, -1), throwsArgumentError);
   });
 
+  test('current value, profit/loss and its percentage at a live price', () {
+    final tcs = holding(4, 40005); // 4 shares that cost ₹400.05 in total
+
+    // Up to ₹110.00: worth 44000, profit 3995 = 9.986…% → 998 bp.
+    expect(tcs.currentValuePaise(11000), 44000);
+    expect(tcs.profitLossPaise(11000), 3995);
+    expect(tcs.profitLossBasisPoints(11000), 998);
+
+    // Down to ₹90.00: worth 36000, loss 4005 = -10.011…% → -1001 bp.
+    expect(tcs.currentValuePaise(9000), 36000);
+    expect(tcs.profitLossPaise(9000), -4005);
+    expect(tcs.profitLossBasisPoints(9000), -1001);
+  });
+
   test('multiple buys add the exact cost', () {
     // 3 @ ₹100.00 then 1 @ ₹100.05
     final result = holding(3, 30000).buy(1, 10005);

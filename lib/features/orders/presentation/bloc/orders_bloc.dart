@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/app_exception.dart';
 import '../../../portfolio/domain/entities/order.dart';
-import '../../../portfolio/domain/exceptions/portfolio_storage_exception.dart';
 import '../../../portfolio/domain/usecases/watch_orders_usecase.dart';
 import 'orders_event.dart';
 import 'orders_state.dart';
@@ -32,7 +32,7 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
           OrdersState(status: OrdersStatus.success, orders: orders),
       onError: (error, stackTrace) => OrdersState(
         status: OrdersStatus.failure,
-        errorMessage: error is PortfolioStorageException
+        errorMessage: error is AppException
             ? error.message
             : 'Could not load orders',
       ),

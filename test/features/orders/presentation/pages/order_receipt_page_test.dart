@@ -99,25 +99,20 @@ void main() {
 
     expect(find.text('This order could not be found.'), findsOneWidget);
     expect(find.text('Order executed'), findsNothing);
-    expect(find.text('Try again'), findsNothing);
   });
 
-  testWidgets('a failure shows its message, and Try again loads the order', (
-    tester,
-  ) async {
-    var calls = 0;
-    when(() => mockGetOrderByIdUseCase.call(orderId: 'o1')).thenAnswer((_) {
-      calls++;
-      if (calls == 1) throw const PortfolioStorageException('Could not read');
-      return tTcsBuyOrder;
-    });
+  testWidgets('a failure shows its message, and Back returns to the '
+      'previous screen', (tester) async {
+    when(() => mockGetOrderByIdUseCase.call(orderId: 'o1'))
+        .thenThrow(const PortfolioStorageException('Could not read'));
     await openReceiptFromPreviousScreen(tester, 'o1');
     expect(find.text('Could not read'), findsOneWidget);
 
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.widgetWithText(TextButton, 'Back'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Order executed'), findsOneWidget);
+    expect(find.text('Previous screen'), findsOneWidget);
+    expect(find.byType(OrderReceiptPage), findsNothing);
   });
 
   group('navigation', () {

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/watchlist.dart';
-import '../../domain/exceptions/watchlist_exception.dart';
 import '../../domain/repositories/watchlist_repository.dart';
 import '../../domain/usecases/add_stock_to_watchlist_usecase.dart';
 import '../../domain/usecases/create_watchlist_usecase.dart';
@@ -164,7 +164,8 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   }
 
   String _messageFor(Object error) {
-    if (error is WatchlistException) return error.message;
-    return 'Something went wrong. Please try again.';
+    return error is AppException
+        ? error.message
+        : 'Something went wrong. Please try again.';
   }
 }

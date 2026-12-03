@@ -25,10 +25,9 @@ final class WatchlistState extends Equatable {
   final String? errorMessage;
 
   Watchlist? get selectedWatchlist {
-    for (final watchlist in watchlists) {
-      if (watchlist.id == selectedWatchlistId) return watchlist;
-    }
-    return null;
+    return watchlists
+        .where((watchlist) => watchlist.id == selectedWatchlistId)
+        .firstOrNull;
   }
 
   WatchlistState copyWith({

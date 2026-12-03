@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../portfolio/domain/exceptions/portfolio_storage_exception.dart';
-import '../../../portfolio/domain/exceptions/trade_exception.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../portfolio/domain/usecases/get_portfolio_usecase.dart';
 import '../../../portfolio/domain/usecases/place_order_usecase.dart';
 import 'trade_ticket_event.dart';
@@ -107,8 +106,8 @@ class TradeTicketBloc extends Bloc<TradeTicketEvent, TradeTicketState> {
   }
 
   String _messageFor(Object error) {
-    if (error is TradeException) return error.message;
-    if (error is PortfolioStorageException) return error.message;
-    return 'Something went wrong. Please try again.';
+    return error is AppException
+        ? error.message
+        : 'Something went wrong. Please try again.';
   }
 }

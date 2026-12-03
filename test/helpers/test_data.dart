@@ -6,6 +6,7 @@ import 'package:hive_ce/hive_ce.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tradingtask/core/constants/storage_keys.dart';
 import 'package:tradingtask/di/injection.dart';
+import 'package:tradingtask/features/holdings/presentation/bloc/holdings_bloc.dart';
 import 'package:tradingtask/features/market/data/datasources/stock_catalog.dart';
 import 'package:tradingtask/features/market/data/repositories/market_repository_impl.dart';
 import 'package:tradingtask/features/market/domain/entities/quote.dart';
@@ -20,6 +21,8 @@ import 'package:tradingtask/features/portfolio/domain/repositories/portfolio_rep
 import 'package:tradingtask/features/portfolio/domain/usecases/get_order_by_id_usecase.dart';
 import 'package:tradingtask/features/portfolio/domain/usecases/get_portfolio_usecase.dart';
 import 'package:tradingtask/features/portfolio/domain/usecases/place_order_usecase.dart';
+import 'package:tradingtask/features/portfolio/domain/usecases/sort_holdings_usecase.dart';
+import 'package:tradingtask/features/portfolio/domain/usecases/watch_holdings_usecase.dart';
 import 'package:tradingtask/features/portfolio/domain/usecases/watch_orders_usecase.dart';
 import 'package:tradingtask/features/trade/presentation/bloc/trade_ticket_bloc.dart';
 import 'package:tradingtask/features/watchlist/data/repositories/watchlist_repository_impl.dart';
@@ -53,6 +56,10 @@ class MockGetPortfolioUseCase extends Mock implements GetPortfolioUseCase {}
 class MockWatchOrdersUseCase extends Mock implements WatchOrdersUseCase {}
 
 class MockGetOrderByIdUseCase extends Mock implements GetOrderByIdUseCase {}
+
+class MockWatchHoldingsUseCase extends Mock implements WatchHoldingsUseCase {}
+
+class MockSortHoldingsUseCase extends Mock implements SortHoldingsUseCase {}
 
 class MockBox extends Mock implements Box<dynamic> {}
 
@@ -99,6 +106,12 @@ void registerTradingDependencies() {
   sl.registerLazySingleton<GetOrderByIdUseCase>(
     () => GetOrderByIdUseCase(sl<PortfolioRepository>()),
   );
+  sl.registerLazySingleton<WatchHoldingsUseCase>(
+    () => WatchHoldingsUseCase(sl<PortfolioRepository>()),
+  );
+  sl.registerLazySingleton<SortHoldingsUseCase>(
+    () => SortHoldingsUseCase(sl<MarketRepository>()),
+  );
   sl.registerFactory<TradeTicketBloc>(
     () => TradeTicketBloc(sl<GetPortfolioUseCase>(), sl<PlaceOrderUseCase>()),
   );
@@ -106,6 +119,9 @@ void registerTradingDependencies() {
     () => OrderReceiptBloc(sl<GetOrderByIdUseCase>()),
   );
   sl.registerFactory<OrdersBloc>(() => OrdersBloc(sl<WatchOrdersUseCase>()));
+  sl.registerFactory<HoldingsBloc>(
+    () => HoldingsBloc(sl<WatchHoldingsUseCase>(), sl<SortHoldingsUseCase>()),
+  );
 }
 
 /// Stubs [market] with the ten catalog stocks, each priced at its previous

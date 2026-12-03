@@ -22,15 +22,13 @@ class OrderReceiptPage extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           sl<OrderReceiptBloc>()..add(OrderReceiptRequested(orderId)),
-      child: _OrderReceiptView(orderId: orderId),
+      child: const _OrderReceiptView(),
     );
   }
 }
 
 class _OrderReceiptView extends StatelessWidget {
-  const _OrderReceiptView({required this.orderId});
-
-  final String orderId;
+  const _OrderReceiptView();
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +49,6 @@ class _OrderReceiptView extends StatelessWidget {
               message:
                   state.errorMessage ??
                   'Something went wrong. Please try again.',
-              onRetry: () => context.read<OrderReceiptBloc>().add(
-                OrderReceiptRequested(orderId),
-              ),
             ),
           },
         );
@@ -163,15 +158,10 @@ class _ReceiptRow extends StatelessWidget {
 }
 
 class _ReceiptMessage extends StatelessWidget {
-  const _ReceiptMessage({
-    required this.icon,
-    required this.message,
-    this.onRetry,
-  });
+  const _ReceiptMessage({required this.icon, required this.message});
 
   final IconData icon;
   final String message;
-  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -189,10 +179,6 @@ class _ReceiptMessage extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 16),
-            if (onRetry != null) ...[
-              FilledButton(onPressed: onRetry, child: const Text('Try again')),
-              const SizedBox(height: 8),
-            ],
             TextButton(
               onPressed: () => _close(context),
               child: const Text('Back'),

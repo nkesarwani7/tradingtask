@@ -36,8 +36,27 @@ class Holding extends Equatable {
 
   /// Average cost of one share, rounded half-up to the nearest paise.
   /// Example: 40005 paise for 4 shares = 10001.25 → 10001.
-  int get averagePricePaise =>
-      _multiplyDivideRoundHalfUp(totalInvestedPaise, 1, quantity);
+  /// A remainder of at least half the quantity rounds up. Uses quotient and
+  /// remainder, so no step adds to or multiplies the total.
+  int get averagePricePaise {
+    final quotient = totalInvestedPaise ~/ quantity;
+    final remainder = totalInvestedPaise % quantity;
+    return quotient + (remainder * 2 >= quantity ? 1 : 0);
+  }
+
+  /// What the shares are worth at [pricePaise], e.g. the live price.
+  int currentValuePaise(int pricePaise) => quantity * pricePaise;
+
+  /// Profit (positive) or loss (negative) at [pricePaise].
+  int profitLossPaise(int pricePaise) =>
+      currentValuePaise(pricePaise) - totalInvestedPaise;
+
+  /// Profit or loss as a share of the cost, in basis points (1 bp = 0.01 %),
+  /// truncated toward zero like Quote.changeBasisPoints. 125 means +1.25 %.
+  int profitLossBasisPoints(int pricePaise) {
+    if (totalInvestedPaise == 0) return 0;
+    return profitLossPaise(pricePaise) * 10000 ~/ totalInvestedPaise;
+  }
 
   /// Adds [buyQuantity] shares bought at [pricePaise] each. The cost of the
   /// new shares is added exactly, with no rounding.
@@ -89,7 +108,8 @@ class Holding extends Equatable {
   }
 
   /// `value × multiplier / divisor`, rounded half-up. Uses BigInt because
-  /// the product can overflow an int even when the result does not.
+  /// `totalInvested × remainingQuantity` can overflow an int (above about
+  /// ₹6.79 crore invested in one stock) even when the result does not.
   static int _multiplyDivideRoundHalfUp(
     int value,
     int multiplier,

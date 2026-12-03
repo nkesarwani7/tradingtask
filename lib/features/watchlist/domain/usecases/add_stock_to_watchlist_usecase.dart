@@ -1,4 +1,3 @@
-import '../../../market/domain/entities/stock.dart';
 import '../../../market/domain/repositories/market_repository.dart';
 import '../entities/watchlist.dart';
 import '../exceptions/watchlist_exception.dart';
@@ -21,18 +20,13 @@ class AddStockToWatchlistUseCase {
     required String symbol,
   }) async {
     final normalizedSymbol = Watchlist.normalizeSymbol(symbol);
-    final stock = _findStock(normalizedSymbol);
+    final stock = _marketRepository.stocks
+        .where((stock) => stock.symbol == normalizedSymbol)
+        .firstOrNull;
     if (stock == null) {
       throw WatchlistException('Unknown stock: $normalizedSymbol');
     }
     // Store the market's own symbol, so saved symbols always match it.
     await _watchlistRepository.addStock(watchlistId, stock.symbol);
-  }
-
-  Stock? _findStock(String symbol) {
-    for (final stock in _marketRepository.stocks) {
-      if (stock.symbol == symbol) return stock;
-    }
-    return null;
   }
 }

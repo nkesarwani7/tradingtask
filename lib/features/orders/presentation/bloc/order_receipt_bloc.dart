@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../portfolio/domain/exceptions/portfolio_storage_exception.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../portfolio/domain/usecases/get_order_by_id_usecase.dart';
 import 'order_receipt_event.dart';
 import 'order_receipt_state.dart';
@@ -37,7 +37,8 @@ class OrderReceiptBloc extends Bloc<OrderReceiptEvent, OrderReceiptState> {
   }
 
   String _messageFor(Object error) {
-    if (error is PortfolioStorageException) return error.message;
-    return 'Something went wrong. Please try again.';
+    return error is AppException
+        ? error.message
+        : 'Something went wrong. Please try again.';
   }
 }

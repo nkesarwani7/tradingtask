@@ -53,10 +53,7 @@ class Portfolio extends Equatable {
   final List<Order> orders;
 
   Holding? holdingOf(String symbol) {
-    for (final holding in holdings) {
-      if (holding.symbol == symbol) return holding;
-    }
-    return null;
+    return holdings.where((holding) => holding.symbol == symbol).firstOrNull;
   }
 
   int quantityOf(String symbol) => holdingOf(symbol)?.quantity ?? 0;

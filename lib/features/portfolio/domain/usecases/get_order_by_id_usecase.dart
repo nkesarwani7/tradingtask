@@ -11,9 +11,8 @@ class GetOrderByIdUseCase {
   /// Returns null if there is no order with [orderId].
   /// Throws [PortfolioStorageException] if the saved portfolio is unreadable.
   Order? call({required String orderId}) {
-    for (final order in _portfolioRepository.portfolio.orders) {
-      if (order.id == orderId) return order;
-    }
-    return null;
+    return _portfolioRepository.portfolio.orders
+        .where((order) => order.id == orderId)
+        .firstOrNull;
   }
 }

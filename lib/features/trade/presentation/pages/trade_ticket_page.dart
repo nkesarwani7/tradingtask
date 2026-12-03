@@ -34,7 +34,9 @@ class TradeTicketPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final marketRepository = sl<MarketRepository>();
-    final stock = _findStock(marketRepository.stocks);
+    final stock = marketRepository.stocks
+        .where((stock) => stock.symbol == symbol)
+        .firstOrNull;
 
     if (stock == null) {
       return Scaffold(
@@ -49,13 +51,6 @@ class TradeTicketPage extends StatelessWidget {
             ..add(TradeTicketStarted(symbol: stock.symbol, side: initialSide)),
       child: _TradeTicketView(stock: stock, marketRepository: marketRepository),
     );
-  }
-
-  Stock? _findStock(List<Stock> stocks) {
-    for (final stock in stocks) {
-      if (stock.symbol == symbol) return stock;
-    }
-    return null;
   }
 }
 

@@ -6,7 +6,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/money/money_format.dart';
 import '../../../../di/injection.dart';
 import '../../../portfolio/domain/entities/order.dart';
-import '../../domain/entities/stock.dart';
 import '../../domain/repositories/market_repository.dart';
 import '../widgets/live_price_view.dart';
 
@@ -20,7 +19,9 @@ class StockDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final marketRepository = sl<MarketRepository>();
-    final stock = _findStock(marketRepository.stocks);
+    final stock = marketRepository.stocks
+        .where((stock) => stock.symbol == symbol)
+        .firstOrNull;
 
     if (stock == null) {
       return Scaffold(
@@ -64,13 +65,6 @@ class StockDetailPage extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Stock? _findStock(List<Stock> stocks) {
-    for (final stock in stocks) {
-      if (stock.symbol == symbol) return stock;
-    }
-    return null;
   }
 }
 
